@@ -171,7 +171,7 @@ args = ['D:\mcp_server\mcp-robotstudio\abb-robotstudio-mcp\dist\index.js']
 
 [mcp_servers.abb_robotstudio.env]
 ABB_BRIDGE_URL = "http://localhost:58080"
-ABB_RWS_URL = "http://localhost:80"
+ABB_RWS_URL = "http://localhost:6666"
 ABB_RWS_USER = "Default User"
 ABB_RWS_PASS = "robotics"
 ```
@@ -190,7 +190,7 @@ These credentials are the defaults in the repository and are intended as an exam
       ],
       "env": {
         "ABB_BRIDGE_URL": "http://localhost:58080",
-        "ABB_RWS_URL": "http://localhost:80",
+        "ABB_RWS_URL": "http://localhost:6666",
         "ABB_RWS_USER": "Default User",
         "ABB_RWS_PASS": "robotics"
       }
@@ -206,7 +206,7 @@ If `node` is unavailable to the desktop client, use the absolute path to your No
 | Variable | Default | Meaning |
 |---|---|---|
 | `ABB_BRIDGE_URL` | `http://localhost:58080` | HTTP base URL for the loaded ClaudeBridge Add-In |
-| `ABB_RWS_URL` | `http://localhost:80` | Initial controller RWS base URL; not automatically discovered |
+| `ABB_RWS_URL` | `http://localhost:6666` | Initial controller RWS base URL; not automatically discovered |
 | `ABB_RWS_USER` | `Default User` | RWS account name |
 | `ABB_RWS_PASS` | `robotics` | RWS password |
 | `ABB_RWS_ALLOWED_HOSTS` | Empty | Comma-separated additional hostnames/IP addresses permitted by runtime target switching |
@@ -289,7 +289,7 @@ SDK variable tools access declaration/initial-value data. Use the RWS variable t
 | Files and logs | `rws_list_files`, `rws_read_file`, `rws_write_file`, `rws_event_log` |
 | Mastership | `rws_request_mastership`, `rws_release_mastership` |
 
-RWS requests negotiate Digest authentication and retain controller session state. Several RAPID write/load operations request and release mastership automatically; do not assume that all writes do so. Operations remain subject to the controller's permissions, operating mode, and API support.
+RWS requests negotiate Digest authentication and retain controller session state. The client uses Node HTTP(S) requests so controller ports such as `6666` work without the port restrictions imposed by `fetch`. Several RAPID write/load operations request and release mastership automatically; do not assume that all writes do so. Operations remain subject to the controller's permissions, operating mode, and API support.
 
 Controller filesystem paths are controller-side paths such as `$HOME/Example.mod`, not Windows paths on the MCP host.
 

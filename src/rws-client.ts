@@ -4,6 +4,8 @@
  */
 
 import { createHash, randomUUID } from "crypto";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { getRwsUrl, RWS_USER, RWS_PASS } from "./config.js";
 
 export class RwsError extends Error {
@@ -29,10 +31,6 @@ export function resetRwsSession(): void {
 
 function md5(s: string): string {
   return createHash("md5").update(s).digest("hex");
-}
-
-function rwsBasicAuth(): string {
-  return "Basic " + Buffer.from(`${RWS_USER}:${RWS_PASS}`).toString("base64");
 }
 
 function rwsDigestAuth(method: string, uri: string): string {
@@ -111,7 +109,26 @@ export async function rws(
   if (_cookie) headers["Cookie"] = _cookie;
   if (body && contentType) headers["Content-Type"] = contentType;
 
-  const res = await fetch(url, { method, headers, body: body ?? null });
+  // Node fetch blocks ports such as 6666; controller HTTP is not a browser request.
+  const res = await new Promise<{ status: number; headers: Headers; text: () => Promise<string> }>((resolve, reject) => {
+    const request = (url.startsWith("https:") ? httpsRequest : httpRequest)(url, { method, headers }, (response) => {
+      const chunks: Buffer[] = [];
+      const responseHeaders = new Headers();
+      for (let i = 0; i < response.rawHeaders.length; i += 2) {
+        responseHeaders.append(response.rawHeaders[i]!, response.rawHeaders[i + 1]!);
+      }
+      response.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+      response.on("error", reject);
+      response.on("end", () => resolve({
+        status: response.statusCode ?? 0,
+        headers: responseHeaders,
+        text: async () => Buffer.concat(chunks).toString("utf8"),
+      }));
+    });
+    request.on("error", reject);
+    request.setTimeout(15000, () => request.destroy(new Error("RWS request timed out after 15000ms")));
+    request.end(body);
+  });
 
   // Track session cookie
   const setCookie = res.headers.getSetCookie();

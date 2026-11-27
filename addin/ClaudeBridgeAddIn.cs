@@ -851,7 +851,7 @@ namespace ClaudeBridge
                             {
                                 var auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("Default User:robotics"));
                                 http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
-                                var rwsUrl = "http://localhost:80/rw/rapid/tasks/" + Uri.EscapeDataString(taskName ?? "T_ROB1")
+                                var rwsUrl = "http://localhost:6666/rw/rapid/tasks/" + Uri.EscapeDataString(taskName ?? "T_ROB1")
                                     + "/modules/" + Uri.EscapeDataString(moduleName) + "/text";
                                 var resp = http.GetAsync(rwsUrl).Result;
                                 if (resp.IsSuccessStatusCode)

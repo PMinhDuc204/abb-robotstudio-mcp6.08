@@ -388,7 +388,7 @@ server.tool("rs_check_safety", "Check if it is safe to start simulation (no RAPI
 
 server.tool("rws_set_controller_url", "Switch RWS target controller at runtime (virtual ↔ real, no restart needed)",
   {
-    url: z.string().describe("New controller URL, e.g. 'http://localhost:80' (virtual) or 'http://192.168.125.1:80' (real)"),
+    url: z.string().describe("New controller URL, e.g. 'http://localhost:6666' (virtual) or 'http://192.168.125.1:80' (real)"),
   },
   async ({ url }) => { try {
     const previous = getRwsUrl();

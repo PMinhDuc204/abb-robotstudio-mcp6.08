@@ -8,7 +8,7 @@ export const BRIDGE_URL =
   process.env.ABB_BRIDGE_URL || "http://localhost:58080";
 
 // RWS — mutable via setRwsUrl() for virtual ↔ real controller switching
-let _rwsUrl = process.env.ABB_RWS_URL || "http://localhost:80";
+let _rwsUrl = process.env.ABB_RWS_URL || "http://localhost:6666";
 
 // Allowed RWS hosts — prevents SSRF to arbitrary internal/external hosts
 const ALLOWED_HOSTS = new Set([
